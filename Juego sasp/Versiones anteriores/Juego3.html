@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Files Please - Límites estrictos ventana</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif; /* tipografía más legible */
+  background-color: #654321;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+#escenario { position: relative; width: 100%; height: 100%; }
+
+#finTurnoTexto {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: Arial, sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 1px;
+  opacity: 0;
+  z-index: 10000;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+
+#finTurnoTexto.visible {
+  opacity: 1;
+}
+
+#finTurnoTexto.bajar {
+  transform: translate(-50%, -34%);
+}
+
+#resultadoFinal {
+  position: fixed;
+  left: 50%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  max-width: 90%;
+  background: rgba(255,255,255,0.95);
+  border: 4px solid #111;
+  border-radius: 10px;
+  text-align: center;
+  padding: 18px 16px;
+  box-sizing: border-box;
+  opacity: 0;
+  z-index: 10001;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+#resultadoFinal.visible {
+  opacity: 1;
+}
+
+#resultadoTitulo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 10px;
+}
+
+#resultadoPuntos {
+  font-size: 40px;
+  font-weight: 800;
+  color: #b30000;
+}
+
+#fadeFinal {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: opacity 2.2s ease-in; /* velocidad de oscurecer */
+}
+
+#contadorCasos {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 150px;
+  height: 50px;
+  background-color: #555;
+  border: 5px solid #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: red;
+  font-size: 16px;
+  z-index: 6;
+}
+
+#modalErrorFondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+#modalErrorCaja {
+  width: 520px;
+  max-width: 90%;
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 10px;
+  padding: 18px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+#modalErrorTexto {
+  margin: 0 0 14px 0;
+  font-size: 18px;
+  color: #111;
+}
+
+#modalErrorAceptar {
+  padding: 8px 16px;
+  font-size: 16px;
+  border: 2px solid #000;
+  background: #f2f2f2;
+  cursor: pointer;
+}
+
+#modalErrorTitulo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #d40000;
+  margin-bottom: 10px;
+}
+
+#modalErrorPuntos {
+  font-size: 18px;
+  color: #111;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+#modalErrorDetalle {
+  font-size: 17px;
+  color: #111;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+
+#bocadilloTexto {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;              /* ligera separación del borde inferior */
+  transform: translateX(-50%);
+  width: 58%;
+  min-height: 68px;
+  padding: 0;
+  background: #fff;
+  border: 3px solid #000;    /* borde negro */
+  border-radius: 12px;
+  box-sizing: border-box;
+  z-index: 7;
+  font-size: 22px;
+  color: #111;
+  display: none;             /* oculto por defecto */
+  text-align: center;   
+  align-items: center;      /* centrado vertical */
+  justify-content: center;  /* centrado horizontal (extra seguro) */
+}
+
+#ventana {
+  width: calc(100% - 24px);
+  height: 320px;
+   background: #444; /* color plano */
+  border: 12px solid #333;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  box-shadow: inset 0 -4px 10px rgba(0,0,0,0.5), 0 0 30px rgba(0,0,0,0.4);
+  overflow: hidden;
+  z-index: 3;
+}
+
+#ventana::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image:
+    repeating-linear-gradient(to right, #222, #222 2px, transparent 2px, transparent 20px),
+    repeating-linear-gradient(to bottom, #222, #222 2px, transparent 2px, transparent 20px);
+  z-index: 3;
+}
+
+#hueco {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px; height: 60px;
+  background: #222; border: 2px solid #999;
+  box-shadow: inset 0 0 5px #555;
+  z-index: 4;
+}
+
+#marcador {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 150px; height: 50px;
+  background-color: #555;
+  border: 6px solid #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: red;
+  font-size: 16px;
+  z-index: 6;
+}
+
+#escritorio {
+  position: absolute; top: 320px; width: 100%;
+  height: calc(100% - 320px);
+  background-color: #8B5A2B;
+  box-shadow: inset 0 5px 15px rgba(0,0,0,0.3);
+  z-index: 1;
+}
+
+.bloqueEINF {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #222;
+}
+
+.bloqueEINF p {
+  margin-bottom: 6px;
+}
+
+.bloqueEINF p:first-child {
+  font-weight: normal;
+  text-transform: none;
+  font-size: 15px;
+  color: #222;
+}
+
+#papelCERT {
+  position: absolute;
+  width: 270px;
+  height: 220px;
+  background: linear-gradient(180deg, #fff 0%, #f0f0f0 100%);
+  border: 2px solid #ccc;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+  opacity: 0;
+  transition: top 0.7s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease-in;
+  pointer-events: auto;
+  user-select: none;
+}
+
+#papel {
+  position: absolute;
+  width: 270px;
+  height: 390px;
+  background: linear-gradient(180deg, #fff 0%, #f0f0f0 100%);
+  border: 2px solid #ccc;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+  user-select: none;
+  z-index: 5;
+  opacity: 0;
+  transition: top 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+#papelEINF {
+  position: absolute;
+  width: 270px;
+  height: 220px;
+  background: linear-gradient(180deg, #fff 0%, #f0f0f0 100%);
+  border: 2px solid #ccc;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+  opacity: 0;
+  transition: top 0.7s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease-in;
+ pointer-events: auto;
+  user-select: none;
+}
+
+.tituloPapel {
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  font-size: 20px;
+  padding: 4px 0;
+  border-bottom: 1px solid #999;
+  background-color: #f9f9f9;
+}
+
+.contenidoPapel {
+  padding: 5px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.contenidoPapel p {
+  margin-bottom: 8px; /* separación entre párrafos */
+}
+
+#folio {
+  position: absolute;
+  width: 340px; height: 440px;
+  top: 360px;
+  right: 20px;
+  background-color: #fff;
+  overflow: auto;
+  box-sizing: border-box;
+  z-index: 5;
+  cursor: grab;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+}
+
+#folio ul {
+  margin: 0;
+  padding-left: 26px;   /* separación del borde */
+}
+
+#folio li {
+  margin-bottom: 30px;  /* espacio entre normas */
+}
+
+.tituloNormas {
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  font-size: 28px;
+  padding: 4px 0;
+  margin: 0 0 12px 0;
+  border-bottom: 1px solid #999;   /* línea debajo del título */
+  background-color: #f9f9f9;       /* mismo fondo tipo expediente */
+  letter-spacing: 1px;
+}
+
+#siguiente {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  padding: 10px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #9b0101; /* letras rojas igual que marcador */
+  background-color: #555; /* gris oscuro */
+  border: 2px solid #333; /* borde sutil */
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: inset 0 -2px 5px rgba(0,0,0,0.3), 0 0 5px rgba(0,0,0,0.2);
+}
+
+#siguiente.bloqueado {
+  opacity: 0.5;      /* hace que el botón se vea más oscuro/transparente */
+  cursor: not-allowed; /* cambia el cursor para indicar bloqueo */
+}
+
+#sombraPersona {
+  position: absolute;
+  top: 50px;
+  left: -300px;
+  width: 300px; height: 600px;
+  background: radial-gradient(circle at 50% 30%, rgba(0,0,0,0.35) 40%, transparent 75%);
+  border-radius: 50% 50% 25% 25%;
+  z-index: 2;
+}
+
+.sello {
+  position: absolute;
+  width: 100px; height: 50px;
+  display: flex; justify-content: center; align-items: center;
+  font-size: 14px; color: #fff; font-weight: bold;
+  cursor: grab; user-select: none; z-index: 6;
+  border-radius: 6px;
+  border: 2px solid rgba(0,0,0,0.6);
+  box-shadow: inset 0 0 5px rgba(255,255,255,0.2),
+              2px 2px 6px rgba(0,0,0,0.5);
+}
+
+#selloApto { background-color: #33aa33; left: 200px; top: 360px; }
+#selloNoApto { background-color: #aa3333; left: 320px; top: 360px; }
+
+.marcaSello {
+  position: absolute; width: 100px; height: 50px;
+  display: flex; justify-content: center; align-items: center;
+  font-size: 14px; font-weight: bold; border-radius: 6px;
+  pointer-events: none; opacity: 0.85; color: #fff;
+  text-shadow: 0 0 2px rgba(0,0,0,0.8);
+  transform: rotate(-5deg);
+}
+.marcaSello.apto { background-color: rgba(51,204,51,0.5); }
+.marcaSello.noApto { background-color: rgba(204,51,51,0.5); }
+
+</style>
+</head>
+<body>
+  <div id="finTurnoTexto">Fin del turno</div>
+<div id="resultadoFinal">
+  <div id="resultadoTitulo">Puntuación final</div>
+  <div id="resultadoPuntos">0 puntos</div>
+</div>
+  <div id="fadeFinal"></div>
+<div id="escenario">
+  <div id="contadorCasos">Casos: 0/10</div>
+  <div id="ventana">
+    <div id="sombraPersona"></div>
+    <div id="hueco"></div>
+  </div>
+  <div id="modalErrorFondo">
+  <div id="modalErrorCaja">
+    <div id="modalErrorTitulo">INCORRECTO</div>
+    <div id="modalErrorPuntos">Has perdido 10 puntos (-10 puntos).</div>
+    <div id="modalErrorDetalle"></div>
+    <button id="modalErrorAceptar">Aceptar</button>
+  </div>
+</div>
+  <div id="escritorio"></div>
+  <div id="papel">
+  <div class="tituloPapel">Expediente</div>
+  <div class="contenidoPapel"></div>
+</div>
+<div id="papelEINF">
+  <div class="tituloPapel">EINF</div>
+  <div class="contenidoPapel"></div>
+</div>
+<div id="papelCERT">
+  <div class="tituloPapel">CERTIFICACIÓN</div>
+  <div class="contenidoPapel"></div>
+</div>
+  <div id="folio">
+    <h3 class="tituloNormas">NORMAS</h3>
+    <ul>
+     <li>Certificado obligatorio</li>
+<li>Información correcta</li>
+<li>Aprobación del EINF con auditoría</li>
+<li>Coherencia ambiental</li>
+    </ul>
+  </div>
+  <div id="marcador">Puntos: 0</div>
+  <div id="bocadilloTexto"></div>
+  <button id="siguiente">Siguiente</button>
+</div>
+<div id="selloApto" class="sello">APTO</div>
+  <div id="selloNoApto" class="sello">NO APTO</div>
+
+<script>
+const papel = document.getElementById('papel');
+const contenido = papel.querySelector('.contenidoPapel');
+const sombra = document.getElementById('sombraPersona');
+const hueco = document.getElementById('hueco');
+const folio = document.getElementById('folio');
+const escritorio = document.getElementById('escritorio');
+const ventana = document.getElementById('ventana');
+const marcador = document.getElementById('marcador');
+const siguienteBtn = document.getElementById('siguiente');
+const selloApto = document.getElementById('selloApto');
+const selloNoApto = document.getElementById('selloNoApto');
+const papelEINF = document.getElementById('papelEINF');
+const contenidoEINF = papelEINF.querySelector('.contenidoPapel');
+const papelCERT = document.getElementById('papelCERT');
+const contenidoCERT = papelCERT.querySelector('.contenidoPapel');
+const bocadilloTexto = document.getElementById('bocadilloTexto');
+const modalErrorFondo = document.getElementById('modalErrorFondo');
+const modalErrorTitulo = document.getElementById('modalErrorTitulo');
+const modalErrorPuntos = document.getElementById('modalErrorPuntos');
+const modalErrorDetalle = document.getElementById('modalErrorDetalle');
+const modalErrorAceptar = document.getElementById('modalErrorAceptar');
+const contadorCasos = document.getElementById('contadorCasos');
+const TOTAL_CASOS = 10;
+const fadeFinal = document.getElementById('fadeFinal');
+const finTurnoTexto = document.getElementById('finTurnoTexto');
+const resultadoFinal = document.getElementById('resultadoFinal');
+const resultadoPuntos = document.getElementById('resultadoPuntos');
+
+function mostrarBocadillo(texto) {
+  bocadilloTexto.textContent = texto;
+ bocadilloTexto.style.display = 'flex';
+}
+
+function ocultarBocadillo() {
+  bocadilloTexto.style.display = 'none';
+}
+
+function obtenerCasoAleatorioSinRepetir() {
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * casos.length);
+  } while (idx === ultimoCaso && casos.length > 1);
+
+  ultimoCaso = idx;
+  return casos[idx];
+}
+
+let animFrame;
+let puntos = 0;
+let sombraEnMovimiento = false;
+let sombraVisible = false;
+let zActual = 10;
+let ultimoCaso = -1;
+let casoActual = null;
+let lastSelloId = null;
+let casosMarcados = 0;
+let casoYaEvaluado = false;
+let juegoTerminado = false;
+let secuenciaFinalIniciada = false;
+let rondaListaParaSellar = false;
+let inicioEnCurso = false;
+
+function actualizarEstadoSiguiente() {
+  const bloquear = sombraEnMovimiento || sombraVisible;
+  siguienteBtn.disabled = bloquear;
+  siguienteBtn.classList.toggle('bloqueado', bloquear);
+}
+
+function evaluarSello(idSello) {
+  lastSelloId = idSello;
+
+  const pusoApto = idSello === 'selloApto';
+  const casoEsCorrecto = casoActual && casoActual.esCorrecto === true;
+  const acierto = (pusoApto && casoEsCorrecto) || (!pusoApto && !casoEsCorrecto);
+
+  if (!casoYaEvaluado) {
+  casoYaEvaluado = true;
+  casosMarcados += 1;
+  contadorCasos.textContent = `Casos: ${casosMarcados}/${TOTAL_CASOS}`;
+}
+
+  if (acierto) {
+    puntos += 10;
+    marcador.textContent = `Puntos: ${puntos}`;
+    return; // importante: no mostrar cuadro
+  }
+
+  puntos -= 10;
+  marcador.textContent = `Puntos: ${puntos}`;
+  mostrarError(obtenerRazonExactaDeError()); // solo en fallo
+}
+
+function obtenerRazonExactaDeError() {
+  const pusoApto = lastSelloId === 'selloApto';
+  const casoCorrecto = casoActual && casoActual.esCorrecto === true;
+
+  if (casoCorrecto && !pusoApto) {
+    return 'Este caso era correcto. Como los documentos eran coherentes, debías marcar APTO.';
+  }
+
+  if (!casoCorrecto && pusoApto) {
+    // Aquí describimos el fallo según el tipo de caso (id)
+    switch (casoActual.id) {
+      case 6:
+        return 'Este caso era incorrecto porque la certificación es falsa.';
+      case 7:
+        return 'Este caso era incorrecto porque faltaba la certificación.';
+      case 8:
+        return 'Este caso era incorrecto porque hay información falsa o absurda en los documentos.';
+      case 9:
+        return 'Este caso era incorrecto porque hay contradicciones claras entre expediente, EINF y certificación.';
+      case 10:
+        return 'Este caso era incorrecto porque la certificación indica aprobación sin auditoría.';
+      default:
+        return 'Este caso era incorrecto porque no cumple criterios de coherencia ambiental.';
+    }
+  }
+
+  // Fallback (por si acaso)
+  return 'Tu decisión no coincide con la validez del caso.';
+}
+
+const casos = [
+  // 1) CORRECTO
+  {
+    id: 1,
+    esCorrecto: true,
+    expediente: `<p><strong>Proyecto:</strong> Planta de reciclaje de plásticos</p>
+<p><strong>Normas:</strong> ISO 14001 y gestión de residuos</p>
+<p><strong>Impacto ambiental:</strong> Bajo, emisiones controladas</p>
+<p><strong>Observaciones:</strong> Trazabilidad completa de residuos y plan anual de mejora.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>La empresa informa consumo energético, emisiones y volumen de residuos reciclados.</p>
+<p>Se observa reducción del 10% en residuos enviados a vertedero respecto al año anterior.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>ISO 14001 vigente.</p>
+<p>Auditoría externa favorable y plan de acción actualizado.</p>
+</div>`
+  },
+
+  // 2) CORRECTO
+  {
+    id: 2,
+    esCorrecto: true,
+    expediente: `<p><strong>Proyecto:</strong> Ampliación de planta de tratamiento de aguas</p>
+<p><strong>Normas:</strong> ISO 14001, control de vertidos</p>
+<p><strong>Impacto ambiental:</strong> Medio con mitigación activa</p>
+<p><strong>Observaciones:</strong> Cumple límites legales de descarga.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>Se reportan indicadores de agua tratada, consumo eléctrico y calidad del efluente.</p>
+<p>Incluye medidas de mejora para reducir consumo químico.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>EMAS registrado.</p>
+<p>Declaración ambiental publicada y verificada.</p>
+</div>`
+  },
+
+  // 3) CORRECTO
+  {
+    id: 3,
+    esCorrecto: true,
+    expediente: `<p><strong>Proyecto:</strong> Centro logístico con paneles solares</p>
+<p><strong>Normas:</strong> ISO 14001 e ISO 50001</p>
+<p><strong>Impacto ambiental:</strong> Bajo</p>
+<p><strong>Observaciones:</strong> Sustitución parcial de energía de red por renovable.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>El informe detalla reducción del consumo energético y optimización de rutas de transporte.</p>
+<p>Se incluyen metas para disminuir emisiones en los próximos 2 años.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>ISO 50001 vigente.</p>
+<p>Sistema de gestión energética implementado y auditado.</p>
+</div>`
+  },
+
+  // 4) CORRECTO
+  {
+    id: 4,
+    esCorrecto: true,
+    expediente: `<p><strong>Proyecto:</strong> Planta de biodigestión de residuos orgánicos</p>
+<p><strong>Normas:</strong> ISO 14001, gestión de residuos</p>
+<p><strong>Impacto ambiental:</strong> Bajo</p>
+<p><strong>Observaciones:</strong> Valorización de residuos y control de olores.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>Se reporta volumen tratado, emisiones y reutilización de subproductos.</p>
+<p>El plan ambiental incluye controles mensuales y mantenimiento preventivo.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>Certificación de Huella de Carbono verificada (alcance 1 y 2).</p>
+<p>Metodología documentada y validada por tercero independiente.</p>
+</div>`
+  },
+
+  // 5) CORRECTO
+  {
+    id: 5,
+    esCorrecto: true,
+    expediente: `<p><strong>Proyecto:</strong> Instalación de techos verdes en complejo industrial</p>
+<p><strong>Normas:</strong> ISO 14001 y plan de biodiversidad urbana</p>
+<p><strong>Impacto ambiental:</strong> Muy bajo</p>
+<p><strong>Observaciones:</strong> Mejora del aislamiento térmico y reducción de escorrentía.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>El informe presenta indicadores de ahorro energético y gestión de agua de lluvia.</p>
+<p>Incluye seguimiento de especies vegetales y mantenimiento trimestral.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>Sello Residuo Cero Industrial (vigente).</p>
+<p>Revisión anual con cumplimiento de objetivos de reciclaje.</p>
+</div>`
+  },
+
+  // 6) INCORRECTO (certificación falsa obvia)
+  {
+    id: 6,
+    esCorrecto: false,
+    expediente: `<p><strong>Proyecto:</strong> Modernización de fábrica de envases</p>
+<p><strong>Normas:</strong> ISO 14001 declarada</p>
+<p><strong>Impacto ambiental:</strong> Medio</p>
+<p><strong>Observaciones:</strong> Pendiente de revisión externa.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>Se informan emisiones y residuos, pero sin anexar evidencias de auditoría.</p>
+<p>No se presentan datos comparativos del año anterior.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>ISO 99999 de Invisibilidad de Emisiones.</p>
+<p>Promete eliminar toda contaminación sin medición técnica.</p>
+</div>`
+  },
+
+  // 7) INCORRECTO (falta certificación)
+  {
+    id: 7,
+    esCorrecto: false,
+    expediente: `<p><strong>Proyecto:</strong> Ampliación de planta química</p>
+<p><strong>Normas:</strong> Requiere certificación ambiental vigente</p>
+<p><strong>Impacto ambiental:</strong> Medio-alto</p>
+<p><strong>Observaciones:</strong> Operación condicionada a certificado válido.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>Incluye indicadores de emisiones y consumo energético.</p>
+<p>Se reconoce necesidad de controles adicionales de vertido.</p>
+</div>`,
+    cert: null // NO HAY certificación (incorrecto)
+  },
+
+  // 8) INCORRECTO (información ambiental absurda)
+  {
+    id: 8,
+    esCorrecto: false,
+    expediente: `<p><strong>Proyecto:</strong> Planta de tratamiento de residuos industriales</p>
+<p><strong>Normas:</strong> ISO 14001</p>
+<p><strong>Impacto ambiental:</strong> "Negativo cero absoluto en 24 horas"</p>
+<p><strong>Observaciones:</strong> Afirma descontaminar aire y agua sin tecnología instalada.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>El informe asegura reducir 100% de emisiones en un día sin explicar método.</p>
+<p>No adjunta controles, muestras ni registros.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>Certificado Oficial de Contaminar sin Límite.</p>
+<p>Documento no válido y contrario a normativa ambiental.</p>
+</div>`
+  },
+
+  // 9) INCORRECTO (contradicción clara entre expediente y EINF)
+  {
+    id: 9,
+    esCorrecto: false,
+    expediente: `<p><strong>Proyecto:</strong> Planta solar industrial</p>
+<p><strong>Normas:</strong> ISO 14001 y cero uso de combustibles fósiles</p>
+<p><strong>Impacto ambiental:</strong> Bajo</p>
+<p><strong>Observaciones:</strong> Operación eléctrica limpia.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>El informe confirma uso diario de carbón como fuente principal de energía.</p>
+<p>Las emisiones superan límites internos definidos por la propia empresa.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>ISO 14001 vencida hace 3 años.</p>
+<p>No hay renovación ni auditoría reciente.</p>
+</div>`
+  },
+
+  // 10) INCORRECTO (sello inválido sin auditoría)
+  {
+    id: 10,
+    esCorrecto: false,
+    expediente: `<p><strong>Proyecto:</strong> Centro de distribución alimentaria</p>
+<p><strong>Normas:</strong> Requiere certificación ambiental auditada</p>
+<p><strong>Impacto ambiental:</strong> Medio</p>
+<p><strong>Observaciones:</strong> Debe demostrar control de residuos y consumo.</p>`,
+    einf: `<div class="bloqueEINF">
+<p>Se presentan métricas incompletas y sin firma del responsable ambiental.</p>
+<p>No existe evidencia de verificación independiente.</p>
+</div>`,
+    cert: `<div class="bloqueEINF">
+<p>Sello Verde Exprés: aprobado sin auditoría.</p>
+<p>Certificación inválida por ausencia de revisión técnica.</p>
+</div>`
+  }
+];
+
+let ultimoExpediente = null;
+
+function animarSombra(callback){
+  animarSombra(() => {
+  animarPapel();
+  setTimeout(animarEINF, 600);
+  setTimeout(animarCERT, 1100);
+
+  setTimeout(() => {
+    rondaListaParaSellar = true;
+    inicioEnCurso = false;
+  }, 1300);
+});
+
+  const startX = -300;
+  const huecoRect = hueco.getBoundingClientRect();
+  const endX = huecoRect.left + huecoRect.width / 2 - sombra.offsetWidth / 2;
+  let left = startX;
+  const velocidad = 4;
+
+  sombraVisible = true;
+  sombraEnMovimiento = true;
+  actualizarEstadoSiguiente();
+
+  function step(){
+    const progreso = (left - startX) / (endX - startX);
+    const top = 50 + Math.sin(progreso * Math.PI * 10) * 15;
+    sombra.style.left = left + 'px';
+    sombra.style.top = top + 'px';
+
+    if(left < endX){
+      left += velocidad;
+      animFrame = requestAnimationFrame(step);
+    } else {
+      sombra.style.left = endX + 'px';
+      sombraEnMovimiento = false; // parada pero visible -> sigue bloqueado por sombraVisible=true
+      actualizarEstadoSiguiente();
+      setTimeout(callback, 1000);
+    }
+  }
+  step();
+}
+
+function animarPapel(){
+  const rect = hueco.getBoundingClientRect();
+  const escRect = document.getElementById('escenario').getBoundingClientRect();
+  const startTop = rect.top - escRect.top + 2;
+  const startLeft = rect.left - escRect.left + (rect.width / 2) - (papel.offsetWidth / 2);
+
+  papel.style.transition = 'none';
+  papel.style.top = startTop + 'px';
+  papel.style.left = startLeft + 'px';
+  papel.style.opacity = 0;
+
+contenido.innerHTML = casoActual.expediente;
+
+  const sellosPrevios = papel.querySelectorAll('.marcaSello');
+  sellosPrevios.forEach(s => s.remove());
+
+  papel.style.transition = 'top 0.7s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease-in';
+  papel.style.opacity = 1;
+  setTimeout(() => { papel.style.top = '420px'; }, 50);
+
+}
+
+function animarEINF(){
+  const rect = hueco.getBoundingClientRect();
+  const esc = document.getElementById('escenario').getBoundingClientRect();
+contenidoEINF.innerHTML = casoActual.einf;
+
+  // Mismo punto de salida que el expediente
+  const startTop = rect.top - esc.top + 2;
+  const startLeft = rect.left - esc.left + (rect.width / 2) - (papelEINF.offsetWidth / 2);
+  papelEINF.style.transition = 'none';
+  papelEINF.style.top = startTop + 'px';
+  papelEINF.style.left = startLeft + 'px';
+  papelEINF.style.opacity = 0;
+  contenidoEINF.innerHTML = casoActual.einf;
+
+requestAnimationFrame(() => {
+  papelEINF.style.transition = 'top 0.7s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease-in';
+  papelEINF.style.opacity = 1;
+  papelEINF.style.top = '420px';
+});
+}
+
+function mostrarError(razon) {
+  modalErrorTitulo.textContent = 'INCORRECTO';
+  modalErrorPuntos.textContent = 'Has perdido 10 puntos (-10 puntos).';
+  modalErrorDetalle.textContent = razon;
+  modalErrorFondo.style.display = 'flex';
+}
+
+function cerrarError() {
+  modalErrorFondo.style.display = 'none';
+}
+
+modalErrorAceptar.addEventListener('click', cerrarError);
+
+function animarCERT(){
+  // Si el caso no trae certificación, no aparece (ni se anima)
+  if (!casoActual || !casoActual.cert) {
+    papelCERT.style.opacity = 0;
+    papelCERT.style.pointerEvents = 'none';
+    return;
+  }
+
+  papelCERT.style.pointerEvents = 'auto';
+
+  const rect = hueco.getBoundingClientRect();
+  const esc = document.getElementById('escenario').getBoundingClientRect();
+
+  // sale desde el hueco
+  const startTop = rect.top - esc.top + 2;
+  const startLeft = rect.left - esc.left + (rect.width / 2) - (papelCERT.offsetWidth / 2);
+
+  contenidoCERT.innerHTML = casoActual.cert;
+
+  papelCERT.style.transition = 'none';
+  papelCERT.style.top = startTop + 'px';
+  papelCERT.style.left = startLeft + 'px';
+  papelCERT.style.opacity = 0;
+
+  requestAnimationFrame(() => {
+    papelCERT.style.transition = 'top 0.7s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease-in';
+    papelCERT.style.opacity = 1;
+    papelCERT.style.top = '420px';
+  });
+}
+
+function iniciarAnimacion(){
+  if (juegoTerminado || inicioEnCurso || sombraEnMovimiento || sombraVisible) return;
+inicioEnCurso = true;
+rondaListaParaSellar = false;
+
+casoActual = obtenerCasoAleatorioSinRepetir();
+  mostrarBocadillo('¡Siguiente...!');
+  casoYaEvaluado = false;
+  cancelAnimationFrame(animFrame);
+  sombra.style.left = '-300px';
+  sombra.style.top = '50px';
+
+  papelEINF.style.opacity = 0;
+  papelEINF.style.top = '360px';
+papelCERT.style.opacity = 0;
+papelCERT.style.top = '360px';
+papelCERT.style.pointerEvents = 'none';
+
+   setTimeout(() => {
+    ocultarBocadillo();
+
+  animarSombra(() => {
+  animarPapel();
+  setTimeout(animarEINF, 600);
+  setTimeout(animarCERT, 1100);
+});
+   }, 2500); // 2.5 segundos
+}
+
+siguienteBtn.addEventListener('click', iniciarAnimacion);
+window.addEventListener('load', iniciarAnimacion);
+
+// Drag & Drop con límites
+function hacerArrastrable(el){
+  let offsetX = 0, offsetY = 0, isDragging = false;
+
+  el.addEventListener('mousedown', e => {
+    isDragging = true;
+
+    zActual += 1;
+el.style.zIndex = zActual;
+
+    const rect = el.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    el.style.cursor = 'grabbing';
+    el.style.transition = 'none';
+  });
+
+  window.addEventListener('mousemove', e => {
+    if(!isDragging) return;
+
+    const esc = escritorio.getBoundingClientRect();
+    const ven = ventana.getBoundingClientRect();
+
+    let x = e.clientX - offsetX;
+    let y = e.clientY - offsetY;
+
+    if(x < esc.left) x = esc.left;
+    if(x > esc.right - el.offsetWidth) x = esc.right - el.offsetWidth;
+    if(y < ven.bottom) y = ven.bottom;
+    if(y > esc.bottom - el.offsetHeight) y = esc.bottom - el.offsetHeight;
+
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+  });
+
+  window.addEventListener('mouseup', () => {
+  const estabaArrastrando = isDragging; // guarda estado anterior
+  if(isDragging) el.style.cursor = 'grab';
+  isDragging = false;
+
+  // Solo sellar si realmente arrastraste un sello
+  if(!estabaArrastrando || !el.classList.contains('sello')) return;
+
+  casoYaEvaluado = true;
+rondaListaParaSellar = false;
+
+  const papelRect = papel.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  if(elRect.left+elRect.width/2>papelRect.left &&
+     elRect.left+elRect.width/2<papelRect.right &&
+     elRect.top+elRect.height/2>papelRect.top &&
+     elRect.top+elRect.height/2<papelRect.bottom){
+
+    const marca=document.createElement('div');
+    marca.classList.add('marcaSello');
+    marca.textContent=el.textContent;
+    marca.style.left=Math.min(Math.max(elRect.left-papelRect.left,0),papel.offsetWidth-100)+'px';
+    marca.style.top=Math.min(Math.max(elRect.top-papelRect.top,0),papel.offsetHeight-50)+'px';
+    marca.classList.add(el.id==='selloApto'?'apto':'noApto');
+    papel.appendChild(marca);
+evaluarSello(el.id);
+
+    const papelRect2 = papel.getBoundingClientRect();
+    const huecoRect2 = hueco.getBoundingClientRect();
+    let top = papelRect2.top;
+    let left = papelRect2.left;
+    const einfRect = papelEINF.getBoundingClientRect();
+let topEINF = einfRect.top;
+let leftEINF = einfRect.left;
+const certRect = papelCERT.getBoundingClientRect();
+let topCERT = certRect.top;
+let leftCERT = certRect.left;
+    const velocidad = 4;
+    const direccionSello = el.id==='selloApto'?1:-1;
+    sombraEnMovimiento = true;
+    actualizarEstadoSiguiente();
+const certActiva = !!(casoActual && casoActual.cert);
+
+   function animStep() {
+  const objetivoTop = huecoRect2.top;
+  const objetivoLeft = huecoRect2.left + (huecoRect2.width - papel.offsetWidth) / 2;
+
+  const objetivoTopEINF = huecoRect2.top;
+  const objetivoLeftEINF = huecoRect2.left + (huecoRect2.width - papelEINF.offsetWidth) / 2;
+
+  const objetivoTopCERT = huecoRect2.top;
+  const objetivoLeftCERT = huecoRect2.left + (huecoRect2.width - papelCERT.offsetWidth) / 2;
+
+  // mover expediente
+  const diffTop = objetivoTop - top;
+  const diffLeft = objetivoLeft - left;
+  if (Math.abs(diffTop) > 1) top += Math.sign(diffTop) * Math.min(velocidad, Math.abs(diffTop));
+  if (Math.abs(diffLeft) > 1) left += Math.sign(diffLeft) * Math.min(velocidad, Math.abs(diffLeft));
+  papel.style.top = top + 'px';
+  papel.style.left = left + 'px';
+
+  const nuevaOpacidadPapel = Math.max(0, parseFloat(papel.style.opacity || '1') - 0.02);
+  papel.style.opacity = nuevaOpacidadPapel;
+
+  // mover EINF
+  const diffTopEINF = objetivoTopEINF - topEINF;
+  const diffLeftEINF = objetivoLeftEINF - leftEINF;
+  if (Math.abs(diffTopEINF) > 1) topEINF += Math.sign(diffTopEINF) * Math.min(velocidad, Math.abs(diffTopEINF));
+  if (Math.abs(diffLeftEINF) > 1) leftEINF += Math.sign(diffLeftEINF) * Math.min(velocidad, Math.abs(diffLeftEINF));
+  papelEINF.style.top = topEINF + 'px';
+  papelEINF.style.left = leftEINF + 'px';
+
+  const nuevaOpacidadEINF = Math.max(0, parseFloat(papelEINF.style.opacity || '1') - 0.02);
+  papelEINF.style.opacity = nuevaOpacidadEINF;
+
+  // mover CERT (solo si existe)
+  let certListo = true;
+  if (certActiva) {
+    const diffTopCERT = objetivoTopCERT - topCERT;
+    const diffLeftCERT = objetivoLeftCERT - leftCERT;
+
+    if (Math.abs(diffTopCERT) > 1) {
+      topCERT += Math.sign(diffTopCERT) * Math.min(velocidad, Math.abs(diffTopCERT));
+    }
+    if (Math.abs(diffLeftCERT) > 1) {
+      leftCERT += Math.sign(diffLeftCERT) * Math.min(velocidad, Math.abs(diffLeftCERT));
+    }
+
+    papelCERT.style.top = topCERT + 'px';
+    papelCERT.style.left = leftCERT + 'px';
+
+    const nuevaOpacidadCERT = Math.max(0, parseFloat(papelCERT.style.opacity || '1') - 0.02);
+    papelCERT.style.opacity = nuevaOpacidadCERT;
+
+    certListo =
+      Math.abs(objetivoTopCERT - topCERT) <= 1 &&
+      Math.abs(objetivoLeftCERT - leftCERT) <= 1 &&
+      nuevaOpacidadCERT <= 0.01;
+  } else {
+    papelCERT.style.opacity = 0;
+    papelCERT.style.pointerEvents = 'none';
+    certListo = true;
+  }
+
+  const expedienteListo =
+    Math.abs(objetivoTop - top) <= 1 &&
+    Math.abs(objetivoLeft - left) <= 1 &&
+    nuevaOpacidadPapel <= 0.01;
+
+  const einfListo =
+    Math.abs(objetivoTopEINF - topEINF) <= 1 &&
+    Math.abs(objetivoLeftEINF - leftEINF) <= 1 &&
+    nuevaOpacidadEINF <= 0.01;
+
+  if (expedienteListo && einfListo && certListo) {
+    moverSombraSegunSello(direccionSello);
+  } else {
+    requestAnimationFrame(animStep);
+  }
+}
+    animStep();
+  }
+});
+}
+
+function moverSombraSegunSello(direccion = 1) {
+ let startX = parseFloat(sombra.style.left);
+if (Number.isNaN(startX)) startX = sombra.getBoundingClientRect().left;
+const endX = direccion > 0 ? window.innerWidth : -sombra.offsetWidth;
+let left = startX;
+  const velocidad = 4;
+
+  sombraEnMovimiento = true;
+  actualizarEstadoSiguiente();
+
+  function step(){
+    const progreso = Math.abs(left - startX) / Math.abs(endX - startX);
+    const top = 50 + Math.sin(progreso * Math.PI * 10) * 15;
+    sombra.style.top = top + 'px';
+    sombra.style.left = left + 'px';
+
+    if((direccion > 0 && left < endX) || (direccion < 0 && left > endX)){
+      left += direccion * velocidad;
+      requestAnimationFrame(step);
+    } else {
+      sombra.style.left = endX + 'px';
+      sombraEnMovimiento = false;
+      sombraVisible = false; // solo aquí deja de bloquearse "Siguiente"
+      actualizarEstadoSiguiente();
+      if (casosMarcados >= TOTAL_CASOS) {
+  iniciarSecuenciaFinal();
+}
+    }
+  }
+  step();
+}
+
+function iniciarSecuenciaFinal() {
+  if (secuenciaFinalIniciada) return;
+  secuenciaFinalIniciada = true;
+  juegoTerminado = true;
+
+  // Bloquea interacción
+  siguienteBtn.disabled = true;
+  siguienteBtn.classList.add('bloqueado');
+  selloApto.style.pointerEvents = 'none';
+  selloNoApto.style.pointerEvents = 'none';
+
+  // Espera 2 segundos y luego oscurece
+  setTimeout(() => {
+    fadeFinal.style.opacity = '1';
+
+   // Espera a que termine el fundido (2.2s en tu CSS)
+    setTimeout(() => {
+      mostrarFinalTurno(); // (D) ahora sí, texto "Fin del turno" y cuadro de puntos
+    }, 2200);
+  }, 2000);
+}
+
+function mostrarFinalTurno() {
+  // 2 segundos después de estar negro completo
+  setTimeout(() => {
+    finTurnoTexto.classList.add('visible'); // aparece con fade
+
+    // Espera a que se vea y luego baja
+    setTimeout(() => {
+      finTurnoTexto.classList.add('bajar');
+
+      // Aparece el cuadro de puntuación con fade
+      setTimeout(() => {
+        resultadoPuntos.textContent = `${puntos} puntos`;
+        resultadoFinal.classList.add('visible');
+      }, 700);
+    }, 1200);
+  }, 2000);
+}
+
+hacerArrastrable(papel);
+hacerArrastrable(folio);
+hacerArrastrable(selloApto);
+hacerArrastrable(selloNoApto);
+hacerArrastrable(papelEINF);
+hacerArrastrable(papelCERT);
+
+// Estado inicial: sin sombra visible antes de arrancar primera animación
+sombraVisible = false;
+sombraEnMovimiento = false;
+actualizarEstadoSiguiente();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+  <!-- archivo: index.html -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Files Please</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="menuPausa">
+    <div id="cajaPausa">
+      <h2>Pausa</h2>
+      <button id="btnReanudar">Reanudar</button>
+      <button id="btnMenuDesdePausa">Menú</button>
+    </div>
+  </div>
+
+  <div id="menuInicial">
+    <h1 id="tituloMenu">Files, please</h1>
+    <div id="expedienteMenu">
+      <div class="cabeceraExpedienteMenu">Expediente</div>
+      <div class="contenidoExpedienteMenu">
+        <div class="lineaFake w90"></div>
+        <div class="lineaFake w70"></div>
+        <div class="lineaFake w85"></div>
+        <div class="lineaFake w60"></div>
+        <div class="lineaFake w95"></div>
+        <div class="lineaFake w75"></div>
+      </div>
+    </div>
+    <div id="accionesMenu">
+      <button id="btnJugar">Jugar</button>
+      <button id="btnTutorial">Tutorial</button>
+    </div>
+    <div id="sellosMenu">
+      <div id="selloMenuApto" class="selloMenu">APTO</div>
+      <div id="selloMenuNoApto" class="selloMenu">NO APTO</div>
+    </div>
+  </div>
+
+  <div id="finTurnoTexto">Fin del turno</div>
+  <div id="resultadoFinal">
+    <div id="resultadoTitulo">Puntuación final</div>
+    <div id="resultadoTiempo">Tiempo: 00:00</div>
+    <div id="resultadoPuntos">0 puntos</div>
+    <button id="btnReiniciar">Volver a jugar</button>
+  </div>
+  <div id="fadeFinal"></div>
+
+  <div id="escenario">
+    <button id="btnPausa" aria-label="Pausar">II</button>
+    <div id="temporizador">Tiempo: 00:00</div>
+    <button id="btnVolverMenuTutorial">Menú</button>
+    <div id="tutorialHintFinal">Y así con 9 expedientes más, ahora a jugar</div>
+    <div id="tutorialHintSelloRojo">Prueba a poner el sello rojo</div>
+    <div id="tutorialHintSellos">Estos son los sellos, si un caso no cumple con las normas agarra el sello rojo y sueltalo sobre el expediente, de lo contrario, agarra el verde.</div>
+    <div id="tutorialHintNormas">Aquí tienes las normas, fíjate en ellas y luego agarra un sello.</div>
+    <div id="tutorialHintPapeles">Estos son los papeles que debes examinar, puedes mover cada elemento manteniendo el click izquierdo y moviendo el ratón.</div>
+    <div id="tutorialHint">Dale a siguiente para comenzar un caso.</div>
+    <div id="contadorCasos">Casos: 0/10</div>
+
+    <div id="ventana">
+      <div id="sombraPersona"></div>
+      <div id="hueco"></div>
+    </div>
+
+    <div id="modalErrorFondo">
+      <div id="modalErrorCaja">
+        <div id="modalErrorTitulo">INCORRECTO</div>
+        <div id="modalErrorPuntos">Has perdido 10 puntos (-10 puntos).</div>
+        <div id="modalErrorDetalle"></div>
+        <button id="modalErrorAceptar">Aceptar</button>
+      </div>
+    </div>
+
+    <div id="escritorio"></div>
+
+    <div id="papel">
+      <div class="tituloPapel">Expediente</div>
+      <div class="contenidoPapel"></div>
+    </div>
+
+    <div id="papelEINF">
+      <div class="tituloPapel">EINF</div>
+      <div class="contenidoPapel"></div>
+    </div>
+
+    <div id="papelCERT">
+      <div class="tituloPapel">CERTIFICACIÓN</div>
+      <div class="contenidoPapel"></div>
+    </div>
+
+    <div id="folio">
+      <h3 class="tituloNormas">NORMAS</h3>
+      <ul>
+        <li>Certificado obligatorio</li>
+        <li>Información correcta</li>
+        <li>Aprobación del EINF con auditoría</li>
+        <li>Coherencia ambiental</li>
+      </ul>
+    </div>
+
+    <div id="marcador">Puntos: 0</div>
+    <div id="bocadilloTexto"></div>
+    <button id="siguiente">Siguiente</button>
+  </div>
+
+  <div id="selloApto" class="sello">APTO</div>
+  <div id="selloNoApto" class="sello">NO APTO</div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
